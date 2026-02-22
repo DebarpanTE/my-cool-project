@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>⛓️ BlockChain Explorer</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="grain-overlay"></div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+          <h1 class="logo">
+            <span class="logo-icon">⛓️</span>
+            <span class="logo-text">BlockChain</span>
+          </h1>
+          <div class="header-stats">
+            <div class="stat-item">
+              <span class="stat-label">Blocks</span>
+              <span class="stat-value" id="block-count">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Difficulty</span>
+              <span class="stat-value" id="difficulty">4</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Status</span>
+              <span class="stat-value status-badge" id="chain-status">
+                <span class="status-dot"></span>Valid
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="container">
+        <!-- Control Panel -->
+        <section class="control-panel">
+          <div class="panel-grid">
+            <!-- Mine Block Card -->
+            <div class="card mine-card">
+              <div class="card-header">
+                <h2>⛏️ Mine New Block</h2>
+                <p class="card-subtitle">Add data to the blockchain</p>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label for="block-data">Transaction Data</label>
+                  <textarea
+                    id="block-data"
+                    placeholder="Enter transaction data (e.g., 'Alice sends 10 BTC to Bob')"
+                    rows="3"
+                  ></textarea>
+                </div>
+                <button class="btn btn-primary" id="mine-btn">
+                  <span class="btn-icon">⛏️</span>
+                  <span class="btn-text">Start Mining</span>
+                </button>
+                <div
+                  class="mining-status"
+                  id="mining-status"
+                  style="display: none"
+                >
+                  <div class="mining-animation">
+                    <div class="mining-spinner"></div>
+                    <span>Mining in progress...</span>
+                  </div>
+                </div>
+                <div
+                  class="mining-result"
+                  id="mining-result"
+                  style="display: none"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Settings Card -->
+            <div class="card settings-card">
+              <div class="card-header">
+                <h2>⚙️ Settings</h2>
+                <p class="card-subtitle">Configure blockchain parameters</p>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label for="difficulty-select">Mining Difficulty</label>
+                  <div class="difficulty-control">
+                    <input
+                      type="range"
+                      id="difficulty-select"
+                      min="1"
+                      max="6"
+                      value="4"
+                      class="difficulty-slider"
+                    />
+                    <div class="difficulty-labels">
+                      <span>1</span>
+                      <span>2</span>
+                      <span>3</span>
+                      <span>4</span>
+                      <span>5</span>
+                      <span>6</span>
+                    </div>
+                  </div>
+                  <p class="difficulty-info">
+                    Current: <strong id="current-difficulty">4</strong> leading
+                    zeros
+                  </p>
+                </div>
+                <button class="btn btn-secondary" id="update-difficulty-btn">
+                  Update Difficulty
+                </button>
+              </div>
+            </div>
+
+            <!-- Actions Card -->
+            <div class="card actions-card">
+              <div class="card-header">
+                <h2>🔍 Actions</h2>
+                <p class="card-subtitle">Test blockchain integrity</p>
+              </div>
+              <div class="card-body actions-body">
+                <button class="btn btn-validate" id="validate-btn">
+                  <span class="btn-icon">✓</span>
+                  <span class="btn-text">Validate Chain</span>
+                </button>
+                <button class="btn btn-danger" id="tamper-btn">
+                  <span class="btn-icon">⚠️</span>
+                  <span class="btn-text">Tamper Block</span>
+                </button>
+                <button class="btn btn-refresh" id="refresh-btn">
+                  <span class="btn-icon">↻</span>
+                  <span class="btn-text">Refresh Chain</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Blockchain Visualization -->
+        <section class="blockchain-section">
+          <div class="section-header">
+            <h2>📊 Blockchain Visualization</h2>
+            <div class="chain-stats">
+              <span id="total-attempts">0 total mining attempts</span>
+            </div>
+          </div>
+          <div class="blockchain-container" id="blockchain-container">
+            <!-- Blocks will be dynamically inserted here -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+      <div class="toast-content">
+        <span class="toast-icon"></span>
+        <span class="toast-message"></span>
+      </div>
+    </div>
+
+    <!-- Modal for Tampering -->
+    <div class="modal" id="tamper-modal">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>⚠️ Tamper with Block</h3>
+          <button class="modal-close" id="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-description">
+            This will modify a block's data without recalculating its hash,
+            demonstrating how blockchain detects tampering.
+          </p>
+          <div class="form-group">
+            <label for="tamper-index">Block Index</label>
+            <input
+              type="number"
+              id="tamper-index"
+              min="0"
+              placeholder="Enter block index"
+            />
+          </div>
+          <div class="form-group">
+            <label for="tamper-data">New Data</label>
+            <input
+              type="text"
+              id="tamper-data"
+              placeholder="Enter tampered data"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="cancel-tamper">Cancel</button>
+          <button class="btn btn-danger" id="confirm-tamper">
+            Tamper Block
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
